@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillCircle – Find trusted local professionals</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('sc_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn" id="menuBtn" aria-label="Open menu">☰</button>
+  <a class="logo" href="#home">SkillCircle</a>
+  <div class="top-right">
+    <button class="icon-btn" id="themeBtn" aria-label="Switch dark mode">◐</button>
+    <div id="authArea"></div>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<nav class="side" id="side" aria-label="Main menu">
+  <button class="icon-btn close" id="closeMenu" aria-label="Close menu">×</button>
+  <a href="#discover">Discover</a>
+  <a href="#list">List a Skill</a>
+  <a href="#reviews">Reviews</a>
+  <a href="#messages" id="navMsg" hidden>Messages</a>
+</nav>
+
+<main>
+<section id="home" class="hero">
+  <div>
+    <h1>Hire people from your own neighbourhood.</h1>
+    <p>SkillCircle connects you with trusted local carpenters, plumbers, electricians and more. Message them directly and read what neighbours say.</p>
+    <div class="btns"><a class="btn primary" href="#discover">Find a professional</a><a class="btn" href="#list">Offer your skills</a></div>
+    <div class="stats">
+      <div><b id="stPros">0</b><span>professionals</span></div>
+      <div><b id="stSkills">0</b><span>skill types</span></div>
+      <div><b id="stRev">0</b><span>reviews</span></div>
+    </div>
+  </div>
+  <div class="art" aria-hidden="true">
+    <div class="tile t1">🪚<b>Carpenter</b></div><div class="tile t2">🔧<b>Plumber</b></div>
+    <div class="tile t3">💡<b>Electrician</b></div><div class="tile t4">🎨<b>Painter</b></div>
+  </div>
+</section>
+
+<section id="discover">
+  <h2>Discover professionals</h2>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Search by name, skill, area or description" aria-label="Search">
+    <select id="skillF" aria-label="Filter by skill"></select>
+    <select id="sortF" aria-label="Sort"><option value="rating">Highest rated</option><option value="name">Name A–Z</option></select>
+    <button class="btn" id="refresh">Refresh listings</button>
+  </div>
+  <div id="cards" class="grid"></div>
+</section>
+
+<section id="mapSec">
+  <h2>Community map</h2>
+  <div id="map"></div>
+  <p class="note">Pins show approximate service locations, not exact home addresses.</p>
+</section>
+
+<section id="list">
+  <h2>List a skill</h2>
+  <form id="regForm" class="form" novalidate>
+    <label>Full name<input name="name" maxlength="80" required></label>
+    <label>Skill<select name="skill" id="regSkill" required></select></label>
+    <label>Email<input name="email" type="email" required></label>
+    <label>Phone number<input name="phone" type="tel" placeholder="+91 98765 43210" required></label>
+    <label class="wide">Service area
+      <span class="row"><input name="area" placeholder="e.g. Model Town, Ludhiana" required><button type="button" class="btn" id="detect">Detect my current location</button></span>
+    </label>
+    <label>Experience<select name="exp"><option>Less than 1 year</option><option>1–3 years</option><option>3–5 years</option><option>5–10 years</option><option>10+ years</option></select></label>
+    <label>Typical charge in ₹ (optional)<input name="price" type="number" min="0" max="1000000" step="1"></label>
+    <label class="wide">Describe your service<textarea name="desc" rows="3" maxlength="500" required></textarea></label>
+    <div class="wide selfie">
+      <b>Selfie verification</b>
+      <p class="note">Used only to verify your identity. It is never shown on public listings.</p>
+      <video id="cam" autoplay playsinline muted hidden></video>
+      <img id="selfieImg" alt="Your selfie" hidden>
+      <div class="row">
+        <button type="button" class="btn" id="camOn">Open camera</button>
+        <button type="button" class="btn primary" id="snap" hidden>Take selfie</button>
+        <button type="button" class="btn" id="retake" hidden>Retake</button>
+      </div>
+    </div>
+    <label class="wide check"><input type="checkbox" name="consent"> I confirm the details are true and agree to publish my listing.</label>
+    <button class="btn primary wide" type="submit">Publish my listing</button>
+  </form>
+</section>
+
+<section id="reviews">
+  <h2>Reviews</h2>
+  <div class="split">
+    <form id="revForm" class="form one" novalidate>
+      <label>Professional you hired<select name="worker" id="revWorker" required></select></label>
+      <label>Your email<input name="email" type="email" required></label>
+      <label>Job reference<input name="job" maxlength="40" placeholder="e.g. kitchen-tap-12" required></label>
+      <label>Rating<select name="rating"><option value="5">★★★★★ 5</option><option value="4">★★★★ 4</option><option value="3">★★★ 3</option><option value="2">★★ 2</option><option value="1">★ 1</option></select></label>
+      <label>Comment<textarea name="comment" rows="3" maxlength="600" required></textarea></label>
+      <button class="btn primary">Submit review</button>
+    </form>
+    <div><h3>Recent feedback</h3><div id="revList" class="stack"></div></div>
+  </div>
+</section>
+
+<section id="messages" hidden>
+  <h2>Messages</h2>
+  <div class="tabs"><button class="on" data-mt="dm">Private chats</button><button data-mt="grp" id="grpTab" hidden>Skill groups</button></div>
+  <div class="chat">
+    <aside id="convList"></aside>
+    <div class="win">
+      <div id="winHead" class="win-head">Select a conversation</div>
+      <div id="bubbles"></div>
+      <form id="sendForm" hidden><input id="msgIn" maxlength="2000" placeholder="Write a message" autocomplete="off"><button class="btn primary">Send</button></form>
+      <p class="note pad">Never share passwords or financial details in chat.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<button class="chatbot-btn" onclick="window.location.href='http://127.0.0.1:5000'" id="chatbotBtn" type="button">✦ Chat with us</button>
+
+<div class="modal" id="authModal" hidden>
+  <div class="dialog">
+    <button class="icon-btn close" data-close aria-label="Close">×</button>
+    <div class="tabs"><button class="on" data-at="login">Log in</button><button data-at="signup">Create account</button></div>
+    <form id="authForm" novalidate>
+      <div id="signFields" hidden>
+        <label>Name<input name="name" maxlength="80"></label>
+        <label>Phone number<input name="phone" type="tel"></label>
+        <label>Account type<select name="type"><option value="client">Client – I need services</option><option value="professional">Professional – I offer services</option></select></label>
+      </div>
+      <label>Email<input name="email" type="email" required></label>
+      <button class="btn primary" id="sendCode">Email me a code</button>
+    </form>
+    <form id="codeForm" hidden>
+      <p class="note" id="codeNote"></p>
+      <label>Six-digit code<input id="codeIn" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+      <button class="btn primary">Verify and continue</button>
+      <button type="button" class="btn" id="back">Use a different email</button>
+    </form>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
