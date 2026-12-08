@@ -2,7 +2,7 @@
 /* SkillCircle – single-file front end linked to Google Sheets + Apps Script OTP verification,
    with localStorage caching and offline/demo fallback. */
 
-const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzD36f698_zyygjBrVa6jtz8j9KDSkhEGfB3H4_eamjBwrOtNJMVWhyNi_R6w0yGGGi0g/exec'; // Paste your deployed .../exec URL here
+const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbxz5rOfHFkSEhdDGkJQig9nZkXaupdTF7wFkRxPuxTeyNMC5JRDvoWJVv817mHLwULw-g/exec'; // Paste your deployed .../exec URL here
 const TABLES = ['workers', 'reviews', 'users', 'messages', 'groupMessages'];
 const LOCAL_ONLY_TABLES = ['sessions', 'codes'];
 
